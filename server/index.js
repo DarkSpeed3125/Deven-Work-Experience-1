@@ -14,6 +14,14 @@ app.post('/contact', (req, res) => {
   const email = (req.body.email || '').trim();
   const message = (req.body.message || '').trim();
 
+  const honeypot = req.body.website || '';
+  const formLoadedAt = Number(req.body.formLoadedAt);
+  const elapsedTime = Date.now() - formLoadedAt;
+
+  if (honeypot.trim() !== '' || !Number.isFinite(formLoadedAt) || formLoadedAt <= 0 || elapsedTime < 3000) {
+    return res.json({ ok: true });
+  }
+
   if (!name || !email || !message) {
     return res.status(400).json({ ok: false, error: 'Please fill in your name, email and message.' });
   }
