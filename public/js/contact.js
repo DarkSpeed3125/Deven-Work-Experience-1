@@ -1,10 +1,13 @@
 const form = document.getElementById('contact-form');
 const statusEl = document.getElementById('form-status');
 
+const formLoadedAt = document.getElementById('form-loaded-at');
+formLoadedAt.value = Date.now();
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
 
-  const button = form.querySelector('button[type="submit"]');
+  const button = form.querySelector('.btn');
   button.disabled = true;
   statusEl.textContent = '';
   statusEl.className = 'form-status';
@@ -15,21 +18,27 @@ form.addEventListener('submit', async (event) => {
     const response = await fetch('/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
+      body: JSON.stringify(data)
     });
-    const result = await response.json();
+    const result = await response.json().catch(() => null);
 
-    if (!result.ok) {
+    if (!response.ok || !result) {
+      throw new Error('Unable to submit your message. Please try again.');
+    }
+
+    if(!result.ok) {
       throw new Error(result.error || 'Something went wrong.');
     }
 
     form.reset();
+    formLoadedAt.value = Date.now();
+
     statusEl.textContent = "Thanks, we'll be in touch within one business day.";
     statusEl.classList.add('form-status--success');
-  } catch (error) {
+  } catch(error) {
     statusEl.textContent = error.message || 'Something went wrong. Please email hello@calicomedia.co instead.';
     statusEl.classList.add('form-status--error');
   } finally {
     button.disabled = false;
   }
-});
+})
